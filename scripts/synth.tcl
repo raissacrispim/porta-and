@@ -16,63 +16,47 @@ elaborate porta_and
 link
 
 # 5. GERAR O ARQUIVO DE NETLIST NÃO MAPEADO (opcional/debug)
-write_file -format verilog -hier -out porta_and_nao_mapeada.v
+write_file -format verilog -hier -out netlist/porta_and_nao_mapeada.v
 
 # 6. CARREGAR CONSTRAINTS
 read_sdc scripts/constraints.sdc
 
-# 7. SÍNTESE
+# ============================================================
+# 7. SINTESE
+# ============================================================
 puts "\n============================================================"
-puts "INICIANDO SÍNTESE (SystemVerilog)..."
+puts "INICIANDO SINTESE (SystemVerilog)..."
 puts "============================================================"
+
 compile_ultra
 
-# 8. RELATÓRIOS PÓS-SÍNTESE
+# ============================================================
+# 8. RELATORIOS POS-SINTESE
+# ============================================================
 puts "\n============================================================"
-puts "RELATÓRIOS PÓS-SÍNTESE"
+puts "RELATORIOS POS-SINTESE"
 puts "============================================================"
 
-# Relatório de área
-report_area -hierarchy > area_pos.rpt
-puts "\n[Área] Relatório salvo em: area_pos.rpt"
+report_area -hierarchy > reports/area_pos.rpt
+puts "-> Area: Relatorio salvo em: reports/area_pos.rpt"
 
-# Relatório de timing (setup)
-report_timing > timing_relatorio.rpt
-puts "[Timing] Relatório salvo em: timing_relatorio.rpt"
+report_timing > reports/timing_relatorio.rpt
+puts "-> Timing: Relatorio salvo em: reports/timing_relatorio.rpt"
 
-# Relatório de power
-report_power > power.rpt
-puts "[Power] Relatório salvo em: power.rpt"
+report_power > reports/power.rpt
+puts "-> Power: Relatorio salvo em: reports/power.rpt"
 
-# Relatório de violações de setup
-report_constraint -all_violators -check_type setup > setup_violations.rpt
-puts "[Setup Violations] Relatório salvo em: setup_violations.rpt"
+report_constraint -all_violators -max_delay > reports/setup_violations.rpt
+puts "-> Setup Violations: Relatorio salvo em: reports/setup_violations.rpt"
 
-# Relatório de violações de hold
-report_constraint -all_violators -check_type hold > hold_violations.rpt
-puts "[Hold Violations] Relatório salvo em: hold_violations.rpt"
+report_constraint -all_violators -min_delay > reports/hold_violations.rpt
+puts "-> Hold Violations: Relatorio salvo em: reports/hold_violations.rpt"
 
-# 9. EXPORTAR NETLIST
-# Formato Verilog (para simulação e P&R)
-write -format verilog -hierarchy -output porta_and_mapeada.v
-puts "\n[Netlist] Verilog salvo em: porta_and_mapeada.v"
+# ============================================================
+# 9. EXPORTAR NETLIST E BANCO DE DADOS
+# ============================================================
+write -format verilog -hierarchy -output netlist/porta_and_mapeada.v
+puts "\n-> Netlist Verilog salvo em: netlist/porta_and_mapeada.v"
 
-# Formato DDC (binário Synopsys, mais rápido para ICC2)
-write -format ddc -hierarchy -output porta_and_mapeada.ddc
-puts "[Netlist] DDC salvo em: porta_and_mapeada.ddc"
-
-# 10. SALVAR DESIGN EM MEMÓRIA
-save_designs -force porta_and.db
-puts "[Design] Salvo em: porta_and.db"
-
-# 11. FINALIZAR
-puts "\n============================================================"
-puts "SÍNTESE CONCLUÍDA COM SUCESSO!"
-puts "============================================================"
-puts "Arquivos gerados:"
-puts "  - porta_and_mapeada.v (netlist Verilog)"
-puts "  - porta_and_mapeada.ddc (netlist DDC)"
-puts "  - area_pos.rpt (área)"
-puts "  - timing_relatorio.rpt (timing)"
-puts "  - power.rpt (potência)"
-puts "============================================================"
+write -format ddc -hierarchy -output netlist/porta_and_mapeada.ddc
+puts "-> Design DDC salvo em: netlist/porta_and_mapeada.ddc"
