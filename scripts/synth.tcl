@@ -6,27 +6,22 @@
 # 1. CARREGAR CONFIGURAÇÃO
 source ./scripts/.synopsys_dc.setup
 
-# 2. LEAR O ARQUIVO RTL (SYSTEMVERILOG)
+# 2. LER O ARQUIVO RTL (SYSTEMVERILOG)
 analyze -format sverilog ./rtl/porta_and.sv
 
 # 3. ELABORAR O DESIGN
 elaborate porta_and
 
 # 4. LINKAR O DESIGN
-# O comando 'link' é necessário para resolver todas as referências
-# e preparar o design para a síntese
-# Pode ser suprimido para designs muito pequenoas, mas é recomendado para designs maiores
-# Não é uma boa prática retirar o comando
 link
 
-# 5. Gerar o arquivo de netlist não mapeado
-# (opcional, mas útil para depuração)
-write_file -format sverilog -hier -out porta_and_nao_mapeada.sv
+# 5. GERAR O ARQUIVO DE NETLIST NÃO MAPEADO (opcional/debug)
+write_file -format verilog -hier -out porta_and_nao_mapeada.v
 
 # 6. CARREGAR CONSTRAINTS
 read_sdc scripts/constraints.sdc
 
-# 7. SÍNTESE (compile_ultra é mais agressivo que compile)
+# 7. SÍNTESE
 puts "\n============================================================"
 puts "INICIANDO SÍNTESE (SystemVerilog)..."
 puts "============================================================"
@@ -57,25 +52,25 @@ puts "[Setup Violations] Relatório salvo em: setup_violations.rpt"
 report_constraint -all_violators -check_type hold > hold_violations.rpt
 puts "[Hold Violations] Relatório salvo em: hold_violations.rpt"
 
-# 8. EXPORTAR NETLIST
-# Formato Verilog (para simulação)
-write -format sverilog -hierarchy -output porta_and_mapeada.sv
-puts "\n[Netlist] SystemVerilog salvo em: porta_and_mapeada.sv"
+# 9. EXPORTAR NETLIST
+# Formato Verilog (para simulação e P&R)
+write -format verilog -hierarchy -output porta_and_mapeada.v
+puts "\n[Netlist] Verilog salvo em: porta_and_mapeada.v"
 
 # Formato DDC (binário Synopsys, mais rápido para ICC2)
 write -format ddc -hierarchy -output porta_and_mapeada.ddc
 puts "[Netlist] DDC salvo em: porta_and_mapeada.ddc"
 
-# 9. SALVAR DESIGN EM MEMORY
+# 10. SALVAR DESIGN EM MEMÓRIA
 save_designs -force porta_and.db
 puts "[Design] Salvo em: porta_and.db"
 
-# 10. FINALIZAR
+# 11. FINALIZAR
 puts "\n============================================================"
-puts "SÍNTESE CONCLUÍDA COM SUCESSO (SystemVerilog)!"
+puts "SÍNTESE CONCLUÍDA COM SUCESSO!"
 puts "============================================================"
 puts "Arquivos gerados:"
-puts "  - porta_and_mapeada.sv (netlist SystemVerilog)"
+puts "  - porta_and_mapeada.v (netlist Verilog)"
 puts "  - porta_and_mapeada.ddc (netlist DDC)"
 puts "  - area_pos.rpt (área)"
 puts "  - timing_relatorio.rpt (timing)"

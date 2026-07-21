@@ -1,2 +1,7 @@
-work
-libs
+*.ddc
+*.db
+*.svf
+*.log
+alib-*/
+work/
+command.log
