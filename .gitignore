@@ -1,7 +1,9 @@
-*.ddc
-*.db
-*.svf
+libs/
 *.log
-alib-*/
-work/
+*.svf
+*.mr
+*.syn
 command.log
+filenames.log
+alib-52/
+dw_work/
